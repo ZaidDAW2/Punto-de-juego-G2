@@ -6,6 +6,7 @@
 
 ### Requisitos
 
+- Apache Web Server
 ### Procedimiento
 
 ### Configuraciones
