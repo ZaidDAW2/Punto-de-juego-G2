@@ -1,10 +1,10 @@
 # Punto de juego: Grupo 2
+Portal web de Punto de Juego, asociación de juegos de mesa del Maresme. 
 
+Fase 1: portal estático servido con Apache HTTP Server.
 ## Integrantes:
 
-- Pol · [evidencias](docs/evidencias/Pol/README.md)
-- Joel Vega · [evidencias](docs/evidencias/Joel/README.md)
-- Zaid (Lider) · [evidencias](docs/evidencias/Zaid/README.md)
+- Zaid · [evidencias](docs/evidencias/Zaid/evidencias.md)
 
 ## Estructura
 - `portal/` — archivos de la web; es lo único que se copia a Apache
@@ -26,7 +26,7 @@ qué hace cada paso (ver [despliegue manual](#despliegue-manual)).
 Después, usad el script: hace la misma copia y evita errores habituales,
 como olvidar archivos, dejar en Apache archivos borrados del repo
 o perder permisos y etiqueta SELinux.
-****
+
 ## Despliegue Manual
 
 1. Copiar el contenido de la carpeta portal/ a la raiz documental (/var/www/html)
