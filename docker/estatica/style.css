@@ -1,0 +1,394 @@
+/* ==========================================================
+   Punto de Juego · hoja de estilos
+   Paleta inspirada en un tablero: verde oscuro, marfil, latón
+   ========================================================== */
+
+:root {
+    --verde: #1f3a2e;
+    --verde-claro: #2e5444;
+    --marfil: #f6f1e7;
+    --papel: #fffdf8;
+    --laton: #b08d57;
+    --tinta: #1d1d1b;
+    --gris: #6b675f;
+    --borde: #d9d1c1;
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    font-family: var(--sans);
+    line-height: 1.6;
+    color: var(--tinta);
+    background: var(--marfil)
+}
+
+/* ---------- Cabecera y navegación ---------- */
+
+.cabecera {
+    background: var(--verde);
+    color: var(--marfil);
+    border-bottom: 4px solid var(--laton)
+}
+
+.cabecera-interior {
+    max-width: 65rem;
+    margin: 0 auto;
+    padding: .8rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    color: var(--marfil);
+    text-decoration: none;
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    letter-spacing: .02em
+}
+
+.marca svg {
+    width: 2.6rem;
+    height: 2.6rem;
+    flex-shrink: 0
+}
+
+nav {
+    display: flex;
+    gap: .3rem;
+    flex-wrap: wrap
+}
+
+nav a {
+    color: var(--marfil);
+    text-decoration: none;
+    padding: .4rem .8rem;
+    border-radius: 3px;
+    border: 1px solid transparent
+}
+
+nav a:hover {
+    border-color: var(--laton)
+}
+
+nav a[aria-current="page"] {
+    background: var(--laton);
+    color: var(--verde);
+    font-weight: 600
+}
+
+/* ---------- Portada con tablero ---------- */
+
+.portada {
+    position: relative;
+    color: var(--marfil);
+    background:
+        linear-gradient(rgba(31, 58, 46, .88), rgba(31, 58, 46, .94)),
+        conic-gradient(var(--verde-claro) 25%, var(--verde) 0 50%, var(--verde-claro) 0 75%, var(--verde) 0) 0 0 / 4rem 4rem;
+    text-align: center;
+    padding: 3.5rem 1rem 3rem
+}
+
+.portada h1 {
+    color: var(--marfil);
+    font-family: var(--serif);
+    font-weight: normal;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    margin: 0 0 .5rem
+}
+
+.portada p {
+    max-width: 38rem;
+    margin: 0 auto;
+    font-size: 1.1rem;
+    opacity: .92
+}
+
+.piezas {
+    font-size: 2rem;
+    letter-spacing: .5rem;
+    color: var(--laton);
+    margin-bottom: .8rem
+}
+
+/* ---------- Contenido ---------- */
+
+main {
+    max-width: 65rem;
+    margin: 0 auto;
+    padding: 1rem 1rem 2rem
+}
+
+h1,
+h2,
+h3 {
+    font-family: var(--serif);
+    font-weight: normal;
+    color: var(--verde)
+}
+
+main > h1 {
+    font-size: 2.2rem;
+    margin: 1.5rem 0 .5rem
+}
+
+h2 {
+    margin-top: 2.5rem;
+    padding-bottom: .3rem;
+    border-bottom: 1px solid var(--borde)
+}
+
+.intro {
+    color: var(--gris);
+    font-size: 1.1rem;
+    max-width: 45rem
+}
+
+a {
+    color: var(--verde-claro)
+}
+
+/* Rejilla de tarjetas */
+
+.rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1.2rem;
+    margin-top: 1.2rem
+}
+
+.tarjeta {
+    background: var(--papel);
+    border: 1px solid var(--borde);
+    border-top: 4px solid var(--verde);
+    padding: 1.2rem 1.4rem;
+    border-radius: 3px
+}
+
+.tarjeta h2,
+.tarjeta h3 {
+    margin: 0 0 .4rem;
+    font-size: 1.3rem;
+    padding: 0;
+    border: 0
+}
+
+.tarjeta .icono {
+    font-size: 2.2rem;
+    line-height: 1;
+    color: var(--verde);
+    display: block;
+    margin-bottom: .4rem
+}
+
+.datos {
+    list-style: none;
+    padding: 0;
+    margin: .8rem 0;
+    font-size: .95rem;
+    color: var(--gris)
+}
+
+.datos li {
+    padding: .15rem 0
+}
+
+.datos strong {
+    color: var(--tinta);
+    font-weight: 600
+}
+
+.etiqueta {
+    display: inline-block;
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    background: var(--marfil);
+    border: 1px solid var(--laton);
+    color: var(--verde);
+    padding: .1rem .5rem;
+    border-radius: 2px
+}
+
+.boton {
+    display: inline-block;
+    background: var(--verde);
+    color: var(--marfil);
+    text-decoration: none;
+    padding: .5rem 1.1rem;
+    border-radius: 3px;
+    margin-top: .4rem
+}
+
+.boton:hover {
+    background: var(--verde-claro)
+}
+
+.portada .boton {
+    background: var(--laton);
+    color: var(--verde);
+    font-weight: 600;
+    margin-top: 1.5rem
+}
+
+/* ---------- Tablas ---------- */
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    background: var(--papel);
+    margin-top: 1rem
+}
+
+caption {
+    text-align: left;
+    color: var(--gris);
+    font-size: .9rem;
+    padding-bottom: .4rem
+}
+
+th,
+td {
+    border-bottom: 1px solid var(--borde);
+    padding: .6rem .8rem;
+    text-align: left
+}
+
+thead th {
+    background: var(--verde);
+    color: var(--marfil);
+    font-weight: 600
+}
+
+tbody tr:nth-child(even) {
+    background: var(--marfil)
+}
+
+tr.lider td {
+    font-weight: 600
+}
+
+tr.lider td:first-child::before {
+    content: "♛ ";
+    color: var(--laton)
+}
+
+td.num,
+th.num {
+    text-align: right
+}
+
+/* ---------- Varios ---------- */
+
+.participantes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+    list-style: none;
+    padding: 0
+}
+
+.participantes li {
+    background: var(--papel);
+    border: 1px solid var(--borde);
+    padding: .3rem .9rem;
+    border-radius: 2rem
+}
+
+.participantes li::before {
+    content: "♟ ";
+    color: var(--laton)
+}
+
+aside {
+    border-left: 4px solid var(--laton);
+    background: var(--papel);
+    padding: .8rem 1.2rem;
+    margin-top: 2.5rem;
+    color: var(--gris)
+}
+
+label {
+    display: block;
+    margin: .7rem 0
+}
+
+input,
+select,
+button {
+    font: inherit;
+    padding: .3rem
+}
+
+pre {
+    background: #efe9dc;
+    padding: 1rem;
+    overflow: auto
+}
+
+footer {
+    margin-top: 3rem;
+    background: var(--verde);
+    color: var(--marfil);
+    border-top: 4px solid var(--laton);
+    text-align: center;
+    padding: 1.2rem 1rem;
+    font-size: .9rem
+}
+
+footer p {
+    margin: .2rem 0;
+    opacity: .85
+}
+
+:focus-visible {
+    outline: 3px solid #aa5b00;
+    outline-offset: 2px
+}
+
+/* ---------- Móvil ---------- */
+
+@media (max-width: 40rem) {
+    .cabecera-interior {
+        justify-content: center
+    }
+
+    nav {
+        justify-content: center
+    }
+
+    th,
+    td {
+        padding: .5rem
+    }
+}
+
+/* ---------- Impresión ---------- */
+
+@media print {
+    nav {
+        display: none
+    }
+
+    .cabecera,
+    .portada,
+    footer {
+        background: none;
+        color: #000
+    }
+
+    main {
+        max-width: none
+    }
+}

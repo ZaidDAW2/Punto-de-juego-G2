@@ -1,7 +1,9 @@
 # Punto de juego: Grupo 2
 Portal web de Punto de Juego, asociación de juegos de mesa del Maresme.
 
-Versión actual (fase 4): portal PHP y gestor de torneos en Java sobre la misma base de datos.
+Versión actual (fase 5): los mismos servicios también se pueden desplegar en contenedores con Docker Compose (carpeta `docker/`). El despliegue nativo de las fases anteriores se mantiene.
+
+Servicios: portal PHP y gestor de torneos en Java sobre la misma base de datos.
 
 - Portal PHP: Apache HTTP Server recibe las peticiones y PHP-FPM genera las páginas con los datos de MariaDB.
 - Gestor de torneos (Java): Tomcat ejecuta `tornejos.war`, que consulta las rondas y registra los resultados de las partidas en MariaDB.
@@ -25,6 +27,7 @@ Como las dos aplicaciones usan la misma base, un resultado guardado desde Java s
   - `02-datos.sql` — datos iniciales
   - `03-consultas.sql` — consultas del encargo y pruebas de restricciones
 - `java/tornejos.war` — gestor de torneos (aplicación cerrada del Encargo 4); se despliega en Tomcat, nunca en la raíz de Apache
+- `docker/` — despliegue en contenedores (fase 5): `compose.yaml`, un Dockerfile por servicio (web, php, db, java), SQL de inicialización, `estatica/` (web de la fase 1) y `.env.example`. El `.env` con las contraseñas no se sube (`docker/.gitignore`)
 - `scripts/deploy.sh` — copia `portal/` (sin `src/`) a `/var/www/html` y `portal/src/` a `/var/www/src`
 - `docs/evidencias/Zaid/` — índice y documentación de cada fase (`fase-1.md`, `fase-2.md`…)
 
@@ -36,6 +39,7 @@ Como las dos aplicaciones usan la misma base, un resultado guardado desde Java s
 - MariaDB Server y cliente (`mariadb-server`, `mariadb`)
 - SELinux (Fedora): permitir que la web se conecte a la base con `sudo setsebool -P httpd_can_network_connect_db on`
 - Para el gestor de torneos: Java 17 o 21 y Apache Tomcat 10.1. En Fedora 42 el paquete `tomcat` es la versión 9, que no sirve (la aplicación usa Jakarta Servlet 6.0): hay que instalar Tomcat 10.1 desde https://tomcat.apache.org
+- Para el despliegue en contenedores: Docker Engine con el plugin Compose (en Fedora, desde el repositorio oficial de Docker) y los puertos 8081 y 8082 libres
 - XAMPP detenido: su Apache y su MariaDB usarían los mismos puertos (80 y 3306) que los servicios del sistema
 
 ## Despliegue
@@ -93,6 +97,32 @@ qué hace cada paso (ver [despliegue manual](#despliegue-manual)).
 Después, usad el script: hace la misma copia y evita errores habituales,
 como olvidar archivos, dejar en Apache archivos borrados del repo
 o perder permisos y etiqueta SELinux.
+
+## Despliegue en contenedores
+
+Desde la carpeta `docker/`:
+
+1. Crear el archivo de contraseñas y rellenar `DB_ROOT_PASSWORD`, `PHP_DB_PASSWORD` y `JAVA_DB_PASSWORD`, cada una con un valor distinto generado con `openssl rand -hex 16`:
+   ```
+   cp .env.example .env
+   chmod 600 .env
+   sudo docker compose config --quiet
+   ```
+2. Arrancar los servicios por orden:
+   ```
+   sudo docker compose up --build -d db      # esperar a que esté healthy
+   sudo docker compose up --build -d web     # arranca también php
+   sudo docker compose up --build -d java
+   sudo docker compose ps
+   ```
+3. Abrir el portal PHP en http://127.0.0.1:8081/ y el gestor de torneos en http://127.0.0.1:8082/tornejos/
+
+Notas:
+- Solo se publican 8081 (web) y 8082 (java), y solo en `127.0.0.1`. PHP-FPM (`php:9000`) y MariaDB (`db:3306`) solo son accesibles dentro de la red de Docker.
+- Los datos viven en el volumen `dades`. `sudo docker compose down` lo conserva; **no usar `down -v`**, que lo borra.
+- Los SQL de `docker/sql/` solo se aplican la primera vez, con el volumen vacío. Esta base es independiente del MariaDB nativo.
+- Si cambian las páginas de `docker/php/public/`, reconstruir con `sudo docker compose up --build -d web php`.
+- En Fedora, para montar una carpeta del ordenador en un contenedor hay que añadir `z` al montaje (SELinux), por ejemplo `-v "$(pwd)/estatica:/usr/local/apache2/htdocs:ro,z"`.
 
 ## Despliegue Manual
 
@@ -153,6 +183,7 @@ Ejemplo: `docs: documenta instalación de httpd`
 + `fase-1` — Portal estático servido con Apache HTTP Server
 + `fase-2` — Portal dinámico con PHP-FPM
 + `fase-3` — Datos persistentes en MariaDB
-+ `fase-4` — Gestor de torneos en Java con Tomcat (versión actual)
++ `fase-4` — Gestor de torneos en Java con Tomcat
++ `fase-5` — Despliegue en contenedores con Docker Compose (versión actual)
 
 Artefacto Java: `tornejos.war` del Encargo 4 (MariaDB Connector/J 3.5.11 incluido), SHA-256 `6d3f2de0da6cb940daee139d019a32bba57f68dc35b735a87dbf5a7c3bdf062c`. Probado con Tomcat 10.1.62 y Java 21.0.11.
