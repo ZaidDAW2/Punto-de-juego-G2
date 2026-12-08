@@ -1,7 +1,12 @@
 # Punto de juego: Grupo 2
 Portal web de Punto de Juego, asociación de juegos de mesa del Maresme.
 
-Versión actual (fase 3): portal con datos persistentes. Apache HTTP Server recibe las peticiones, PHP-FPM genera las páginas y los datos (actividades, torneo y resultados) se leen de MariaDB. Cambiar un dato en la base cambia la web sin editar el código.
+Versión actual (fase 4): portal PHP y gestor de torneos en Java sobre la misma base de datos.
+
+- Portal PHP: Apache HTTP Server recibe las peticiones y PHP-FPM genera las páginas con los datos de MariaDB.
+- Gestor de torneos (Java): Tomcat ejecuta `tornejos.war`, que consulta las rondas y registra los resultados de las partidas en MariaDB.
+
+Como las dos aplicaciones usan la misma base, un resultado guardado desde Java se ve en el portal PHP sin volver a introducirlo.
 
 ## Integrantes:
 
@@ -19,6 +24,7 @@ Versión actual (fase 3): portal con datos persistentes. Apache HTTP Server reci
   - `01-esquema.sql` — crea la base `puntdejoc` y sus cinco tablas
   - `02-datos.sql` — datos iniciales
   - `03-consultas.sql` — consultas del encargo y pruebas de restricciones
+- `java/tornejos.war` — gestor de torneos (aplicación cerrada del Encargo 4); se despliega en Tomcat, nunca en la raíz de Apache
 - `scripts/deploy.sh` — copia `portal/` (sin `src/`) a `/var/www/html` y `portal/src/` a `/var/www/src`
 - `docs/evidencias/Zaid/` — índice y documentación de cada fase (`fase-1.md`, `fase-2.md`…)
 
@@ -29,6 +35,7 @@ Versión actual (fase 3): portal con datos persistentes. Apache HTTP Server reci
 - Integración Apache–PHP-FPM: en Fedora, `/etc/httpd/conf.d/php.conf` envía los `.php` a FPM por el socket `/run/php-fpm/www.sock`
 - MariaDB Server y cliente (`mariadb-server`, `mariadb`)
 - SELinux (Fedora): permitir que la web se conecte a la base con `sudo setsebool -P httpd_can_network_connect_db on`
+- Para el gestor de torneos: Java 17 o 21 y Apache Tomcat 10.1. En Fedora 42 el paquete `tomcat` es la versión 9, que no sirve (la aplicación usa Jakarta Servlet 6.0): hay que instalar Tomcat 10.1 desde https://tomcat.apache.org
 - XAMPP detenido: su Apache y su MariaDB usarían los mismos puertos (80 y 3306) que los servicios del sistema
 
 ## Despliegue
@@ -60,6 +67,26 @@ Versión actual (fase 3): portal con datos persistentes. Apache HTTP Server reci
 8. Abrir localhost en el navegador
 
 Las contraseñas no se guardan en el repositorio: cada ordenador usa la suya.
+
+### Gestor de torneos (Java)
+
+1. Instalar Tomcat 10.1 en `/opt/tomcat`, como servicio `tomcat` y escuchando solo en local (`address="127.0.0.1"` en el conector 8080 de `conf/server.xml`)
+2. Crear la cuenta de Java: lectura de la base y cambio únicamente de `resultat`:
+   ```sql
+   CREATE USER 'puntdejoc_java'@'127.0.0.1' IDENTIFIED BY '***';
+   GRANT SELECT ON puntdejoc.* TO 'puntdejoc_java'@'127.0.0.1';
+   GRANT UPDATE (resultat) ON puntdejoc.partides TO 'puntdejoc_java'@'127.0.0.1';
+   ```
+3. Configurar la conexión fuera del WAR y de Git, en `/opt/tomcat/conf/Catalina/localhost/tornejos.xml` (propietario `root:tomcat`, permisos `640`):
+   ```xml
+   <Context>
+     <Environment name="jdbcUrl" value="jdbc:mariadb://127.0.0.1:3306/puntdejoc" type="java.lang.String" override="false"/>
+     <Environment name="jdbcUser" value="puntdejoc_java" type="java.lang.String" override="false"/>
+     <Environment name="jdbcPassword" value="***" type="java.lang.String" override="false"/>
+   </Context>
+   ```
+4. Desplegar: copiar `java/tornejos.war` a `/opt/tomcat/webapps/` (propietario `tomcat`)
+5. Abrir http://127.0.0.1:8080/tornejos/
 
 **Recomendación:** las primeras veces, desplegad a mano para entender
 qué hace cada paso (ver [despliegue manual](#despliegue-manual)).
@@ -125,4 +152,7 @@ Ejemplo: `docs: documenta instalación de httpd`
 
 + `fase-1` — Portal estático servido con Apache HTTP Server
 + `fase-2` — Portal dinámico con PHP-FPM
-+ `fase-3` — Datos persistentes en MariaDB (versión actual)
++ `fase-3` — Datos persistentes en MariaDB
++ `fase-4` — Gestor de torneos en Java con Tomcat (versión actual)
+
+Artefacto Java: `tornejos.war` del Encargo 4 (MariaDB Connector/J 3.5.11 incluido), SHA-256 `6d3f2de0da6cb940daee139d019a32bba57f68dc35b735a87dbf5a7c3bdf062c`. Probado con Tomcat 10.1.62 y Java 21.0.11.
