@@ -1,3 +1,43 @@
+<?php
+// Datos de las próximas actividades. Todavía no hay base de datos:
+// para cambiar una actividad hay que editar esta lista y desplegar.
+$activitats = [
+    [
+        'icono'       => '♞',
+        'tipus'       => 'Encuentro',
+        'titol'       => 'Tarde de juegos',
+        'descripcion' => 'Juego libre con ajedrez, go y damas. Hay mesas reservadas para quien quiera aprender desde cero.',
+        'fecha'       => '12 de noviembre de 2026',
+        'lugar'       => 'Local de la asociación',
+        'plazas'      => 16,
+    ],
+    [
+        'icono'       => '♛',
+        'tipus'       => 'Torneo',
+        'titol'       => 'Liga de demostración',
+        'descripcion' => 'Liga interna de ajedrez a ritmo rápido. Todos contra todos, una ronda por semana.',
+        'fecha'       => '19 de noviembre de 2026',
+        'lugar'       => 'Local de la asociación',
+        'plazas'      => 4,
+        'enlace'      => 'torneig.html',
+    ],
+    [
+        'icono'       => '●○',
+        'tipus'       => 'Taller',
+        'titol'       => 'Iniciación al go',
+        'descripcion' => 'Reglas básicas y primeras partidas en tablero de 9×9. Material incluido.',
+        'fecha'       => '26 de noviembre de 2026',
+        'lugar'       => 'Local de la asociación',
+        'plazas'      => 10,
+    ],
+];
+
+// Escapa el texto para mostrarlo en HTML sin que se interprete como etiquetas.
+function h(string $text): string
+{
+    return htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+}
+?>
 <!doctype html>
 <html lang="es">
 
@@ -11,7 +51,7 @@
 <body>
     <header class="cabecera">
         <div class="cabecera-interior">
-            <a class="marca" href="index.html">
+            <a class="marca" href="index.php">
                 <svg viewBox="0 0 40 40" aria-hidden="true">
                     <rect width="40" height="40" fill="#f6f1e7"/>
                     <rect width="20" height="20" fill="#b08d57"/>
@@ -22,7 +62,7 @@
                 Punto de Juego
             </a>
             <nav aria-label="Principal">
-                <a href="index.html" aria-current="page">Inicio</a>
+                <a href="index.php" aria-current="page">Inicio</a>
                 <a href="activitats.html">Actividades</a>
                 <a href="torneig.html">Torneo</a>
             </nav>
@@ -38,6 +78,26 @@
         <h2>Quiénes somos</h2>
         <p class="intro">Punto de Juego nació en 2019 cuando un grupo de aficionados de Mataró empezó a quedar los sábados en un bar para jugar al ajedrez. Hoy somos más de sesenta socios de distintas edades que compartimos mesa cada semana en nuestro local.</p>
         <p>Organizamos tardes de juego libre, talleres para quien empieza y torneos internos con clasificación. No hace falta experiencia: siempre hay alguien dispuesto a explicar las reglas.</p>
+
+        <h2>Próximas actividades</h2>
+        <div class="rejilla">
+            <?php foreach ($activitats as $activitat): ?>
+                <article class="tarjeta">
+                    <span class="icono" aria-hidden="true"><?= h($activitat['icono']) ?></span>
+                    <span class="etiqueta"><?= h($activitat['tipus']) ?></span>
+                    <h3><?= h($activitat['titol']) ?></h3>
+                    <p><?= h($activitat['descripcion']) ?></p>
+                    <ul class="datos">
+                        <li><strong>Fecha:</strong> <?= h($activitat['fecha']) ?></li>
+                        <li><strong>Lugar:</strong> <?= h($activitat['lugar']) ?></li>
+                        <li><strong>Plazas:</strong> <?= h((string) $activitat['plazas']) ?></li>
+                    </ul>
+                    <?php if (isset($activitat['enlace'])): ?>
+                        <a class="boton" href="<?= h($activitat['enlace']) ?>">Rondas y clasificación</a>
+                    <?php endif; ?>
+                </article>
+            <?php endforeach; ?>
+        </div>
 
         <h2>Nuestros juegos</h2>
         <div class="rejilla">
@@ -67,7 +127,8 @@
         <p>Local de la asociación · Carrer de la Riera, Mataró (dirección ficticia).<br>
             Abierto martes y jueves de 18:00 a 21:30 y sábados de 10:00 a 14:00.</p>
 
-        <aside>Los datos son ficticios. No hay inscripciones ni resultados persistentes en esta versión.</aside>
+        <aside>Los datos son ficticios. Las actividades se generan en el servidor a partir de una lista en el código; todavía no hay inscripciones ni resultados persistentes.</aside>
+        <p>Respuesta generada en el servidor: <?= date('H:i:s') ?></p>
     </main>
     <footer>
         <p>Punto de Juego · Asociación de juegos de mesa del Maresme</p>

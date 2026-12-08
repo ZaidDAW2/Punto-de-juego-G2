@@ -9,8 +9,8 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ORIGEN="$REPO_DIR/portal/"
 DESTINO="/var/www/html/"
 
-if [ ! -f "$ORIGEN/index.html" ]; then
-    echo "Error: no encuentro $ORIGEN/index.html" >&2
+if [ ! -f "$ORIGEN/index.php" ]; then
+    echo "Error: no encuentro $ORIGEN/index.php" >&2
     exit 1
 fi
 
