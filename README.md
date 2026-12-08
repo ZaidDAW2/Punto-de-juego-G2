@@ -29,6 +29,7 @@ Versión actual (fase 3): portal con datos persistentes. Apache HTTP Server reci
 - Integración Apache–PHP-FPM: en Fedora, `/etc/httpd/conf.d/php.conf` envía los `.php` a FPM por el socket `/run/php-fpm/www.sock`
 - MariaDB Server y cliente (`mariadb-server`, `mariadb`)
 - SELinux (Fedora): permitir que la web se conecte a la base con `sudo setsebool -P httpd_can_network_connect_db on`
+- XAMPP detenido: su Apache y su MariaDB usarían los mismos puertos (80 y 3306) que los servicios del sistema
 
 ## Despliegue
 
