@@ -164,12 +164,14 @@ Justificación: las páginas cargan `funciones.php` con `require __DIR__ . '/../
 | Prueba | Esperado | Obtenido | Explicación |
 |---|---|---|---|
 | 1. Portal inicial | 3 actividades; Aina 3, Cris 1, Dani 1, Biel 0; posiciones 1, 2, 2, 4 | 3 actividades (Tarde de juegos, Liga de demostración, Torneo de damas); Aina 3 (1), Cris 1 (2), Dani 1 (2), Biel 0 (4) | Las páginas leen las actividades y las partidas de MariaDB y calculan la clasificación en cada petición |
-| 2. Resultado desde SQL | Tras `UPDATE` de la partida 3 a `B`, Cris lidera con 4 | | |
-| 3. Persistencia | Tras reiniciar MariaDB y PHP-FPM, el resultado y la clasificación se mantienen | | |
+| 2. Resultado desde SQL | Tras `UPDATE` de la partida 3 a `B`, Cris lidera con 4 | `UPDATE partides SET resultat='B' WHERE id=3` → `resultat = B`. PHP: Cris 4 (1), Aina 3 (2), Dani 1 (3), Biel 0 (4) | El cambio se hace solo en la base, con la cuenta de administración; el PHP no se modifica y la clasificación se recalcula en cada petición |
+| 3. Persistencia | Tras reiniciar MariaDB y PHP-FPM, el resultado y la clasificación se mantienen | `systemctl restart mariadb php-fpm` → los dos `active`; PHP sigue mostrando Cris 4, Aina 3, Dani 1, Biel 0 | El resultado está en el disco de MariaDB; al reiniciar solo se pierde lo que había en memoria |
 | 4. Permisos mínimos | `puntdejoc_web` puede hacer `SELECT` pero no `UPDATE`; la cuenta de administración sí puede hacer el `UPDATE` | `SELECT` correcto; `UPDATE` rechazado: `ERROR 1142 (42000): UPDATE command denied to user 'puntdejoc_web'@'localhost' for table puntdejoc.partides` | La cuenta solo tiene `SELECT`. El error muestra `localhost` porque es el nombre de la máquina de origen; la cuenta aplicada es `puntdejoc_web@127.0.0.1` |
-| 5. Restricciones | Los 4 `INSERT` inválidos se rechazan | | |
+| 5. Restricciones | Los 4 `INSERT` inválidos se rechazan | Referencia inexistente: `ERROR 1452 ... a foreign key constraint fails (... FOREIGN KEY (joc_id) REFERENCES jocs (id))`. Plazas 0: `ERROR 4025 ... CONSTRAINT CONSTRAINT_1 failed for puntdejoc.activitats`. Alias duplicado: `ERROR 1062 ... Duplicate entry '2-Aina' for key 'activitat_id'`. Partida contra uno mismo: `ERROR 4025 ... CONSTRAINT CONSTRAINT_1 failed for puntdejoc.partides`. Recuento final: 3 actividades, 4 inscripciones, 6 partidas | 1452: clave foránea (el juego 99 no existe). 4025 en `activitats`: `CHECK (places > 0)`. 1062: `UNIQUE (activitat_id, alias)`. 4025 en `partides`: `CHECK (participant_a <> participant_b)`. El recuento confirma que no se insertó nada |
 | 6. Archivos protegidos | `src/funciones.php` y las credenciales no se pueden descargar por URL; `resultats.php` 403 | `/` 200, `activitats.php` 200, `torneig.php` 200, `resultats.php` 403, `src/funciones.php` 404 | `src/` está fuera del DocumentRoot; `resultats.php` responde 403 porque `ALLOW_LAB_WRITE` no vale 1 |
-| 7. Incidencia controlada | Con MariaDB parado, 503; tras arrancarlo, el portal vuelve | | |
+| 7. Incidencia controlada | Con MariaDB parado, 503; tras arrancarlo, el portal vuelve | `systemctl stop mariadb` → PHP 503. `/var/log/php-fpm/www-error.log`: `SQLSTATE[HY000] [2002] Connection refused`. `systemctl start mariadb` → PHP 200 | Con MariaDB parado nadie escucha en el puerto 3306 y el kernel rechaza la conexión. `index.php` captura el error, lo escribe en el log y responde 503 |
+
+Las pruebas 2, 3, 5 y 7 se hicieron después del encargo 4, que había dejado la partida 3 en `B`. Antes de empezar se devolvió a pendiente (`UPDATE partides SET resultat=NULL WHERE id=3`) y se comprobó la clasificación inicial: Aina 3, Cris 1, Dani 1, Biel 0.
 
 ### Incidencias
 
