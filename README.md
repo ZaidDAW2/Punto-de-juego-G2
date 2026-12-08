@@ -186,4 +186,4 @@ Ejemplo: `docs: documenta instalación de httpd`
 + `fase-4` — Gestor de torneos en Java con Tomcat
 + `fase-5` — Despliegue en contenedores con Docker Compose (versión actual)
 
-Artefacto Java: `tornejos.war` del Encargo 4 (MariaDB Connector/J 3.5.11 incluido), SHA-256 `6d3f2de0da6cb940daee139d019a32bba57f68dc35b735a87dbf5a7c3bdf062c`. Probado con Tomcat 10.1.62 y Java 21.0.11.
+Artefacto Java: `tornejos.war` del Encargo 4 (MariaDB Connector/J 3.5.11 incluido). Se ha sustituido solo su `style.css` para aplicar la identidad visual del portal; `index.jsp` y el resto del WAR no cambian. SHA-256 del WAR original: `6d3f2de0da6cb940daee139d019a32bba57f68dc35b735a87dbf5a7c3bdf062c`; del WAR con estilos: `a7c006106847066de847ae640fcb9f39e3f79153eefd78c43ce0a17c37eca391`. Probado con Tomcat 10.1.62 y Java 21.0.11.
