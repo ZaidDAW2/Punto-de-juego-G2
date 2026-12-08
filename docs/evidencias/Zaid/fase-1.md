@@ -6,8 +6,7 @@
 OS:
 - NAME="Fedora Linux"
 - VERSION="42 (Workstation Edition)"
-
-Server version: Apache/2.4.66 (Fedora Linux)
+- Server version: Apache/2.4.66 (Fedora Linux)
 
 ### Requisitos
 
